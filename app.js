@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
         uploadText: document.getElementById('upload-text'),
         uploadHint: document.getElementById('upload-hint'),
         secretNote: document.getElementById('secret-note'),
+        bgMusic: document.getElementById('bg-music'),
         errorMsg: document.getElementById('setup-error'),
         btnReset: document.getElementById('btn-reset-cache'),
         
@@ -38,6 +39,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let countdownInterval = null;
+    let audioElement = null;
+    
+    // Romantic background music URLs (using free royalty-free sources)
+    const MUSIC_TRACKS = {
+        romantic1: 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-11624.mp3',
+        romantic2: 'https://cdn.pixabay.com/download/audio/2022/03/10/audio_c8c8a73467.mp3?filename=romantic-strings-11639.mp3',
+        romantic3: 'https://cdn.pixabay.com/download/audio/2022/03/24/audio_c6b2e0e8b0.mp3?filename=acoustic-guitar-11651.mp3'
+    };
 
     // ----- INITIALIZATION -----
 
@@ -53,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         radio.addEventListener('change', (e) => {
             const isPremium = e.target.value === 'premium';
             DOM.secretNote.disabled = !isPremium;
+            DOM.bgMusic.disabled = !isPremium;
             DOM.uploadHint.innerText = isPremium ? 
                 'Premium Plan: Upload up to 6 high-quality photos.' : 
                 'Free Plan allows strictly 1 photo.';
@@ -84,9 +94,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const timeStr = document.getElementById('surprise-time').value;
         const plan = document.querySelector('input[name="plan"]:checked').value;
         const note = DOM.secretNote.value.trim();
+        const musicChoice = DOM.bgMusic.value;
         const files = DOM.uploadInput.files;
 
         // Validations
+        if (!name) {
+            showError("Please enter your lover's name.");
+            return;
+        }
+
+        if (!rel) {
+            showError("Please select a relationship.");
+            return;
+        }
+
         if (!timeStr) {
             showError("Please select a valid time for the surprise.");
             return;
@@ -96,6 +117,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const now = new Date().getTime();
         if (lockTime <= now) {
             showError("The surprise time must be in the future!");
+            return;
+        }
+
+        if (files.length === 0) {
+            showError("Please upload at least one photo.");
             return;
         }
 
@@ -124,6 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 unlockTime: lockTime,
                 plan,
                 secretNote: note,
+                bgMusic: musicChoice || null,
                 images: base64Images
             };
 
@@ -137,7 +164,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } catch (err) {
             console.error(err);
-            showError("Error processing images. They might be too large. Try fewer photos.");
+            if (err.message === 'QuotaExceeded' || err.name === 'QuotaExceededError') {
+                showError("Storage limit exceeded! Try fewer photos or smaller image sizes.");
+            } else {
+                showError("Error processing images. They might be too large. Try fewer photos.");
+            }
             e.target.querySelector('button[type="submit"]').disabled = false;
             e.target.querySelector('button[type="submit"]').innerHTML = '<span>Lock & Generate Surprise</span>';
         }
@@ -168,17 +199,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function loadConfig() {
         const raw = localStorage.getItem('lovelySurpriseApp');
-        return raw ? JSON.parse(raw) : null;
+        if (!raw) return null;
+        try {
+            return JSON.parse(raw);
+        } catch (e) {
+            // Corrupted data, clear it
+            localStorage.removeItem('lovelySurpriseApp');
+            return null;
+        }
     }
 
     function clearConfigAndShowSetup() {
         localStorage.removeItem('lovelySurpriseApp');
         if (countdownInterval) clearInterval(countdownInterval);
+        if (audioElement) {
+            audioElement.pause();
+            audioElement = null;
+        }
         
         // Reset specific UI
         DOM.form.reset();
         DOM.uploadText.innerText = 'Click to choose photos';
         DOM.secretNote.disabled = true;
+        DOM.bgMusic.disabled = true;
         document.getElementById('dynamic-bg-elements').innerHTML = ''; // Cancel hearts
         
         DOM.lockedView.classList.add('hidden');
@@ -232,6 +275,17 @@ document.addEventListener('DOMContentLoaded', () => {
         DOM.sNames.forEach(el => el.innerText = config.name);
         DOM.sRels.forEach(el => el.innerText = config.relationship.toLowerCase());
 
+        // Setup background music if premium and selected
+        if (config.plan === 'premium' && config.bgMusic && MUSIC_TRACKS[config.bgMusic]) {
+            audioElement = new Audio(MUSIC_TRACKS[config.bgMusic]);
+            audioElement.loop = true;
+            audioElement.volume = 0.5;
+            // Try to play, but browsers may block autoplay without interaction
+            audioElement.play().catch(e => {
+                console.log('Autoplay blocked by browser, user needs to interact first');
+            });
+        }
+
         if (config.plan === 'free') {
             DOM.layoutFree.classList.remove('hidden');
             DOM.layoutPremium.classList.add('hidden');
@@ -254,6 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const img = document.createElement('img');
                 img.src = imgSrc;
                 img.className = 'gallery-img';
+                img.alt = 'Memory photo';
                 DOM.premiumGallery.appendChild(img);
             });
 

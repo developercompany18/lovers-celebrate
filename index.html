@@ -54,6 +54,8 @@
                                 <option value="Fiancé">Fiancé</option>
                                 <option value="Partner">Partner</option>
                                 <option value="Soulmate">Soulmate</option>
+                                <option value="Crush">Crush</option>
+                                <option value="Love of my life">Love of my life</option>
                             </select>
                         </div>
                         <div class="half-width">
@@ -74,6 +76,7 @@
                                         <li>1 Memory Photo</li>
                                         <li>Standard Heartfelt Message</li>
                                         <li>Basic Reveal Countdown</li>
+                                        <li>Gentle Floating Hearts</li>
                                     </ul>
                                 </div>
                             </label>
@@ -84,9 +87,10 @@
                                     <h3>Eternal Love (Premium)</h3>
                                     <ul>
                                         <li>Up to 6 Memory Photos (Gallery)</li>
-                                        <li>Custom AI Love Letter</li>
-                                        <li>Floating Elements Animation</li>
-                                        <li>Immersive Reveal Experience</li>
+                                        <li>Custom Love Letter</li>
+                                        <li>Intense Floating Elements Animation</li>
+                                        <li>Immersive Full-Screen Reveal</li>
+                                        <li>Background Music Option</li>
                                     </ul>
                                 </div>
                             </label>
@@ -107,7 +111,18 @@
                     
                     <div class="form-group">
                         <label for="secret-note">Write a Secret Note (Premium Feature)</label>
-                        <textarea id="secret-note" rows="3" placeholder="A special memory, a joke, or a deep confession..." disabled></textarea>
+                        <textarea id="secret-note" rows="4" placeholder="A special memory, a joke, or a deep confession... Let your heart speak..." disabled></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bg-music">Add Background Music (Premium Feature)</label>
+                        <select id="bg-music" disabled>
+                            <option value="">No Music</option>
+                            <option value="romantic1">Romantic Piano</option>
+                            <option value="romantic2">Soft Strings</option>
+                            <option value="romantic3">Gentle Guitar</option>
+                        </select>
+                        <small class="hint">Music will play automatically when the surprise is revealed (browser may require interaction).</small>
                     </div>
 
                     <div id="setup-error" class="error-msg hidden"></div>
